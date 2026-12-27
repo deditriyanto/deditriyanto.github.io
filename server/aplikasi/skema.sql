@@ -1,0 +1,70 @@
+-- Impor lewat phpMyAdmin ke database yang masih kosong, lalu impor isi-awal.sql.
+SET NAMES utf8mb4;
+
+CREATE TABLE pengguna (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(40) NOT NULL UNIQUE,
+  nama VARCHAR(150) NOT NULL DEFAULT '',
+  peran ENUM('dosen','mahasiswa') NOT NULL DEFAULT 'mahasiswa',
+  sandi VARCHAR(255) NULL COMMENT 'NULL = belum diganti, password masih sama dengan NIM',
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  dibuat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE percobaan_masuk (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kunci CHAR(64) NOT NULL,
+  waktu INT UNSIGNED NOT NULL,
+  KEY kunci_waktu (kunci, waktu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE mata_kuliah (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kode VARCHAR(60) NOT NULL UNIQUE,
+  nama VARCHAR(150) NOT NULL,
+  ringkasan VARCHAR(255) NOT NULL DEFAULT '',
+  pengantar TEXT NOT NULL,
+  jenjang VARCHAR(20) NOT NULL DEFAULT '',
+  jadwal VARCHAR(150) NOT NULL DEFAULT '',
+  ruang VARCHAR(150) NOT NULL DEFAULT '',
+  kelas VARCHAR(150) NOT NULL DEFAULT '',
+  topik_sementara TINYINT(1) NOT NULL DEFAULT 0,
+  urutan INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Kolom slide, latihan, dan petunjuk berisi alamat web atau "berkas:<id>".
+CREATE TABLE materi (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  mata_kuliah_id INT UNSIGNED NOT NULL,
+  urutan INT NOT NULL DEFAULT 0,
+  topik VARCHAR(255) NOT NULL,
+  slide VARCHAR(500) NOT NULL DEFAULT '',
+  latihan VARCHAR(500) NOT NULL DEFAULT '',
+  FOREIGN KEY (mata_kuliah_id) REFERENCES mata_kuliah(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE tugas (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  mata_kuliah_id INT UNSIGNED NOT NULL,
+  judul VARCHAR(255) NOT NULL,
+  tanggal DATE NULL,
+  petunjuk VARCHAR(500) NOT NULL DEFAULT '',
+  FOREIGN KEY (mata_kuliah_id) REFERENCES mata_kuliah(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE penilaian (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  mata_kuliah_id INT UNSIGNED NOT NULL,
+  urutan INT NOT NULL DEFAULT 0,
+  nama VARCHAR(150) NOT NULL,
+  bobot VARCHAR(10) NOT NULL DEFAULT '',
+  isi TEXT NOT NULL,
+  FOREIGN KEY (mata_kuliah_id) REFERENCES mata_kuliah(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE berkas (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama_asli VARCHAR(255) NOT NULL,
+  nama_simpan CHAR(32) NOT NULL,
+  diunggah TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
