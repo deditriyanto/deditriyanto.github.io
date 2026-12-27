@@ -10,6 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta name="theme-color" content="#8ecbf0">
+<meta name="robots" content="noindex">
 <link rel="icon" href="aset/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="aset/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="aset/gaya.css">
@@ -18,14 +19,16 @@
 <a class="lewati" href="#isi">Langsung ke isi</a>
 <header class="wadah kepala">
 <a class="nama" href="index.html">Dedi Triyanto</a>
-<nav aria-label="Menu utama"><a href="index.html#kuliah">Mata kuliah</a><a href="publikasi.html">Publikasi</a><a href="index.html#tentang">Tentang</a><a href="index.html#kontak">Kontak</a></nav>
+<nav aria-label="Menu utama"><a href="kuliah.html" aria-current="page">Mata kuliah</a><a href="publikasi.html">Publikasi</a><a href="index.html#tentang">Tentang</a><a href="index.html#kontak">Kontak</a><button type="button" data-keluar hidden>Keluar</button></nav>
 </header>
 <main id="isi">
-<div data-mk></div>
+<div data-mk aria-live="polite"></div>
 </main>
 <footer class="kaki kecil"><div class="wadah"><p data-tanya></p><p>Rekayasa Sistem Komputer, FMIPA, Universitas Tanjungpura</p></div></footer>
-<noscript><p class="wadah">Daftar mata kuliah dan publikasi memerlukan JavaScript. Aktifkan JavaScript di browser Anda.</p></noscript>
+<noscript><p class="wadah">Halaman ini memerlukan JavaScript. Aktifkan JavaScript di browser Anda.</p></noscript>
 <script src="isi.js"></script>
+<script src="nim.js"></script>
+<script src="aset/sidik.js"></script>
 <script src="aset/situs.js"></script>
 </body>
 </html>

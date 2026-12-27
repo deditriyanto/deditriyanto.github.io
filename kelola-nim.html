@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelola NIM | Dedi Triyanto</title>
+<meta name="description" content="Alat untuk dosen.">
+<meta property="og:title" content="Kelola NIM | Dedi Triyanto">
+<meta property="og:description" content="Alat untuk dosen.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#8ecbf0">
+<meta name="robots" content="noindex">
+<link rel="icon" href="aset/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="aset/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="aset/gaya.css">
+</head>
+<body>
+<a class="lewati" href="#isi">Langsung ke isi</a>
+<header class="wadah kepala">
+<a class="nama" href="index.html">Dedi Triyanto</a>
+<nav aria-label="Menu utama"><a href="kuliah.html">Mata kuliah</a><a href="publikasi.html">Publikasi</a><a href="index.html#tentang">Tentang</a><a href="index.html#kontak">Kontak</a></nav>
+</header>
+<main id="isi">
+<section class="wadah dua masuk"><div><h1>Kelola NIM</h1><p class="redup">Tempel daftar NIM, satu per baris. NIM diproses di browser ini saja dan tidak dikirim ke mana pun.</p></div>
+<div><form>
+<label for="daftar">Daftar NIM</label><textarea id="daftar" rows="8" spellcheck="false" required></textarea>
+<label class="centang"><input type="checkbox" id="gabung" checked> <span data-lama></span></label>
+<button class="tombol">Buat daftar</button><p role="status" data-status></p>
+</form>
+<form class="hasil" hidden>
+<label for="keluaran">Isi baru untuk nim.js</label><textarea id="keluaran" rows="6" readonly></textarea>
+<button type="button" class="tombol" data-salin>Salin</button>
+<p>Lalu <a href="https://github.com/deditriyanto/deditriyanto.github.io/edit/main/nim.js" target="_blank" rel="noopener">buka nim.js di GitHub</a>, ganti seluruh isinya dengan teks ini, dan klik Commit changes.</p>
+</form></div></section>
+</main>
+<script src="nim.js"></script>
+<script src="aset/sidik.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const [form, hasil] = document.querySelectorAll('form');
+  const status = $('[data-status]');
+  $('[data-lama]').textContent = `Pertahankan ${NIM.sidik.length} mahasiswa yang sudah terdaftar`;
+  $('#gabung').parentElement.hidden = !NIM.sidik.length;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tombol = form.querySelector('button');
+    const daftar = [...new Set($('#daftar').value.split(/[\n,;]+/).map(rapiNim).filter(Boolean))];
+    if (!daftar.length) { status.textContent = 'Belum ada NIM.'; return; }
+    tombol.disabled = true;
+    hasil.hidden = true;
+    try {
+      const gabung = NIM.sidik.length && $('#gabung').checked;
+      const garam = gabung ? NIM.garam : crypto.randomUUID();
+      const sidik = new Set(gabung ? NIM.sidik : []);
+      for (const [i, nim] of daftar.entries()) {
+        status.textContent = `Memproses ${i + 1} dari ${daftar.length}`;
+        sidik.add(await sidikNim(nim, garam));
+      }
+      $('#keluaran').value = `// Sidik NIM mahasiswa yang boleh masuk. Buat isinya lewat kelola-nim.html, jangan menulis NIM langsung di sini.\nconst NIM = ${JSON.stringify({ garam, sidik: [...sidik].sort() }, null, 2)};\n`;
+      status.textContent = `Selesai. Total ${sidik.size} mahasiswa.`;
+      hasil.hidden = false;
+    } catch {
+      status.textContent = 'Gagal memproses. Buka halaman ini lewat alamat website (https) di browser terbaru.';
+    }
+    tombol.disabled = false;
+  });
+  $('[data-salin]').addEventListener('click', async (e) => {
+    $('#keluaran').select();
+    try { await navigator.clipboard.writeText($('#keluaran').value); e.target.textContent = 'Tersalin'; } catch { /* teks sudah terpilih, tinggal Ctrl+C */ }
+  });
+})();
+</script>
+</body>
+</html>
