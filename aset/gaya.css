@@ -87,3 +87,14 @@ h3{font-size:21px;font-weight:600;line-height:1.35}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{min-height:100vh;display:flex;flex-direction:column}main{flex:1 0 auto}
 .kosong a:not(.tombol),.kaki.kecil a{display:inline-block;padding:10px 0}
+.masuk h1{font-size:clamp(36px,4.6vw,52px);line-height:1.1}
+.masuk form{max-width:400px;display:flex;flex-direction:column;align-items:flex-start}
+.masuk label{font-weight:600}
+.masuk input,.masuk textarea{width:100%;margin:6px 0 20px;padding:12px 14px;font:inherit;color:inherit;background:#fff;border:1px solid #6f8596;border-radius:6px}
+.masuk input:focus-visible,.masuk textarea:focus-visible,button:focus-visible{outline:3px solid var(--oranye2);outline-offset:2px}
+.masuk .salah{color:var(--oranye2);font-weight:600}.masuk .salah:not(:empty){margin-bottom:20px}
+button.tombol{border:0;font:inherit;font-weight:600;cursor:pointer}button.tombol:disabled{opacity:.7;cursor:default}
+.kepala button{padding:10px 0;border:0;background:none;font:inherit;color:var(--tautan);cursor:pointer}.kepala button:hover{color:var(--oranye2);text-decoration:underline}
+.masuk .centang{display:flex;gap:10px;align-items:baseline;font-weight:400;margin-bottom:20px}.masuk .centang input{width:auto;margin:0}
+.masuk .hasil{margin-top:32px}
+.masuk .tombol+p{margin-top:12px}

@@ -19,8 +19,6 @@
   isi('[data-tautan]', link(tautan.scopus, 'Scopus') + link(tautan.googleScholar, 'Google Scholar')
     + link(tautan.sinta, 'SINTA') + link(tautan.orcid, 'ORCID') + link(tautan.cv, 'Unduh CV'));
 
-  isi('[data-kuliah]', kuliah.map((k) => `<li><a href="kuliah.html#${aman(k.id)}"><span><b>${aman(k.nama)}</b><small>${aman(k.ringkasan)}</small></span><small>${aman(k.jenjang)}</small></a></li>`).join(''));
-
   const pub = (h) => (p) => {
     const volume = p.volume ? `, ${p.volume}${p.nomor ? `(${p.nomor})` : ''}` : '';
     const halaman = p.halaman ? `, ${/[–-]/.test(p.halaman) ? 'hlm. ' : ''}${p.halaman}` : '';
@@ -39,6 +37,53 @@
   const wadah = $('[data-mk]');
   if (!wadah) return;
 
+  const SIMPAN = 'mata-kuliah';
+  let sudahMasuk = NIM.sidik.includes(sessionStorage.getItem(SIMPAN));
+
+  const tampilMasuk = () => {
+    document.title = 'Masuk ke mata kuliah | Dedi Triyanto';
+    if (!NIM.sidik.length) {
+      wadah.innerHTML = '<section class="wadah kosong"><h1>Mata kuliah</h1><p class="redup">Halaman mata kuliah sedang disiapkan. Nanti mahasiswa bisa masuk dengan NIM.</p><a href="index.html">Kembali ke beranda</a></section>';
+      return;
+    }
+    wadah.innerHTML = `<section class="wadah dua masuk"><div><h1>Mata kuliah</h1><p class="redup">Halaman ini khusus mahasiswa. Masuk dengan NIM Anda.</p></div>
+<form><label for="nim">NIM</label><input id="nim" name="nim" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="40" required>
+<label for="sandi">Password</label><input id="sandi" name="password" type="password" autocomplete="current-password" maxlength="100" required>
+<p class="salah" role="alert"></p><button class="tombol">Masuk</button></form></section>`;
+    const form = wadah.querySelector('form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tombol = form.querySelector('button');
+      const salah = form.querySelector('.salah');
+      salah.textContent = '';
+      tombol.disabled = true;
+      tombol.textContent = 'Memeriksa…';
+      try {
+        const sidik = await sidikNim(form.nim.value, NIM.garam);
+        if (rapiNim(form.nim.value) === rapiNim(form.password.value) && NIM.sidik.includes(sidik)) {
+          sessionStorage.setItem(SIMPAN, sidik);
+          sudahMasuk = true;
+          tampil();
+          scrollTo(0, 0);
+          return;
+        }
+        salah.textContent = 'NIM atau password tidak cocok. Periksa lagi, lalu coba masuk.';
+      } catch {
+        salah.textContent = 'Login tidak bisa dijalankan di browser ini. Coba browser lain yang lebih baru.';
+      }
+      tombol.disabled = false;
+      tombol.textContent = 'Masuk';
+    });
+  };
+
+  const keluar = $('[data-keluar]');
+  keluar.addEventListener('click', () => {
+    sessionStorage.removeItem(SIMPAN);
+    sudahMasuk = false;
+    history.replaceState(null, '', location.pathname);
+    tampil();
+  });
+
   const tanggalLokal = (t) => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d); };
   const tugasBerikut = (daftar) => {
     const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
@@ -48,7 +93,9 @@
   };
 
   const tampil = () => {
-    if (location.hash === '#isi') return;
+    if (location.hash === '#isi' && wadah.innerHTML) return;
+    keluar.hidden = !sudahMasuk;
+    if (!sudahMasuk) { tampilMasuk(); return; }
     const k = kuliah.find((x) => x.id === decodeURIComponent(location.hash.slice(1)));
     if (!k) {
       document.title = 'Mata kuliah | Dedi Triyanto';
@@ -63,7 +110,7 @@
       + (t ? `<section class="tugas"><div class="wadah"><p><strong>Tugas berikutnya:</strong> ${aman(t.judul)}${tenggat}.</p>${link(t.petunjuk, 'Lihat petunjuk tugas')}</div></section>` : '')
       + (k.materi.length ? `<section class="wadah dua"><div><h2>Materi per pertemuan</h2>${k.topikSementara ? '<p class="redup">Daftar topik masih sementara dan dapat berubah.</p>' : ''}</div><ol class="daftar materi">${k.materi.map((m, i) => `<li><span class="no">${i + 1}</span><b>${aman(m.topik)}</b><span>${link(m.slide, 'Slide', `Slide ${m.topik}`)}${link(m.latihan, 'Latihan', `Latihan ${m.topik}`)}</span></li>`).join('')}</ol></section>` : '')
       + (k.penilaian.length ? `<section class="nilai"><div class="wadah"><h2>Penilaian proyek kelompok</h2><div class="kisi">${k.penilaian.map((n) => `<div>${n.bobot ? `<p class="bobot">${aman(n.bobot)}%</p>` : ''}<h3>${aman(n.nama)}</h3><p>${aman(n.isi)}</p></div>`).join('')}</div></div></section>` : '')
-      + (!k.materi.length && !k.penilaian.length ? '<section class="wadah kosong"><h2>Materi sedang disiapkan</h2><p class="redup">Materi, tugas, dan penilaian mata kuliah ini akan ditampilkan di sini.</p><a href="index.html#kuliah">Lihat mata kuliah lain</a></section>' : '');
+      + (!k.materi.length && !k.penilaian.length ? '<section class="wadah kosong"><h2>Materi sedang disiapkan</h2><p class="redup">Materi, tugas, dan penilaian mata kuliah ini akan ditampilkan di sini.</p><a href="#">Lihat mata kuliah lain</a></section>' : '');
   };
   addEventListener('hashchange', () => { tampil(); scrollTo(0, 0); });
   tampil();

@@ -14,6 +14,9 @@ Semua isi yang sering berubah ada di satu berkas: `isi.js`. Buka berkas itu di G
 - Isian kosong (`""`) tidak tampil di website.
 - Slide dan latihan disimpan di folder `materi`, lalu alamatnya ditulis di `slide` atau `latihan`.
 - Untuk mengisi mata kuliah lain, tiru susunan Big Data.
+- Daftar NIM yang boleh masuk dibuat di halaman `kelola-nim.html`, lalu hasilnya ditempel ke `nim.js`. Username dan password mahasiswa sama-sama NIM. Selama daftar kosong, halaman mata kuliah belum bisa dibuka.
+- Untuk menghapus mahasiswa, buat ulang seluruh daftar tanpa centang "Pertahankan".
+- Login ini hanya tirai. Isi `isi.js` dan berkas di folder `materi` tetap bisa dibuka orang yang tahu caranya, dan NIM bisa ditebak.
 - Alamat tiap mata kuliah bisa dibagikan ke mahasiswa, misalnya `kuliah.html#big-data`.
-- Semua yang diunggah bisa dibuka siapa saja. Jangan menaruh nilai atau data mahasiswa.
+- Semua yang diunggah bisa dibuka siapa saja. Jangan menaruh NIM, nilai, kunci jawaban, atau data mahasiswa lain.
 - Teks profil dan bidang riset ada di `index.html`.
