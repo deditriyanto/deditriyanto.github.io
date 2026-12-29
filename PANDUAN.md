@@ -20,3 +20,11 @@ Semua isi yang sering berubah ada di satu berkas: `isi.js`. Buka berkas itu di G
 - Alamat tiap mata kuliah bisa dibagikan ke mahasiswa, misalnya `kuliah.html#big-data`.
 - Semua yang diunggah bisa dibuka siapa saja. Jangan menaruh NIM, nilai, kunci jawaban, atau data mahasiswa lain.
 - Teks profil dan bidang riset ada di `index.html`.
+
+## Penilaian OBE (obe.html)
+
+- Halaman ini prototipe. Contohnya RSK-521 Big Data dengan nilai mahasiswa fiktif di `obe-data.js`.
+- Nilai yang diisi atau diunggah hanya tersimpan di browser pengguna, bukan di website.
+- Jangan menaruh nilai, NIM, atau nama mahasiswa asli di repositori ini, karena isinya publik.
+- Jangan menaruh kunci AI di sini. Sambungan AI langsung memerlukan versi server.
+- Rumus ada di `aset/obe-hitung.js` dan sama dengan file Excel "Rekap Capaian CPL-CPMK".
