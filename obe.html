@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penilaian OBE | Dedi Triyanto</title>
+<meta name="description" content="Prototipe penilaian OBE: nilai per komponen dihitung otomatis menjadi capaian CPMK dan CPL.">
+<meta name="theme-color" content="#8ecbf0">
+<meta name="robots" content="noindex">
+<link rel="icon" href="aset/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="aset/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="aset/gaya.css">
+<link rel="stylesheet" href="aset/obe.css">
+</head>
+<body>
+<a class="lewati" href="#isi">Langsung ke isi</a>
+<header class="wadah kepala">
+<a class="nama" href="index.html">Dedi Triyanto</a>
+<nav aria-label="Menu utama"><a href="kuliah.html">Mata kuliah</a><a href="publikasi.html">Publikasi</a><a href="obe.html" aria-current="page">Penilaian OBE</a></nav>
+</header>
+<main id="isi" class="obe">
+<section class="pita"><div class="wadah" data-judul></div></section>
+<nav class="tab" aria-label="Bagian penilaian"><div class="wadah" data-tab></div></nav>
+<div class="wadah kabar" data-kabar role="status"></div>
+<div class="wadah panel" data-panel></div>
+<input type="file" id="berkas" accept=".xlsx,.csv" hidden>
+</main>
+<footer class="kaki kecil"><div class="wadah"><p>Prototipe untuk dicoba. Nilai yang Anda isi hanya tersimpan di browser ini.</p><p>Rekayasa Sistem Komputer, FMIPA, Universitas Tanjungpura</p></div></footer>
+<noscript><p class="wadah">Halaman ini memerlukan JavaScript. Aktifkan JavaScript di browser Anda.</p></noscript>
+<script src="obe-data.js"></script>
+<script src="aset/obe-hitung.js"></script>
+<script src="aset/obe-berkas.js"></script>
+<script src="aset/obe-asisten.js"></script>
+<script src="aset/obe.js"></script>
+</body>
+</html>
