@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi LMS | Dedi Triyanto</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8ecbf0">
+<link rel="icon" href="../aset/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../aset/gaya.css">
+<link rel="stylesheet" href="simulasi.css">
+</head>
+<body>
+<header>
+<p class="tanda"><b>Simulasi LMS.</b> Semua data fiktif dan hanya tersimpan di browser ini. Jangan dipakai untuk mengumpulkan tugas sungguhan.</p>
+<div class="alat">
+<div class="peran" role="group" aria-label="Lihat sebagai"><button type="button" data-peran="DOSEN" aria-pressed="true">Dosen</button><button type="button" data-peran="SIM001" aria-pressed="false">Mahasiswa Andi</button><button type="button" data-peran="SIM002" aria-pressed="false">Mahasiswa Bunga</button></div>
+<details id="panduan"><summary>Panduan mencoba</summary><div>
+<ol>
+<li><button type="button" data-sebagai="SIM001" data-ke="kuliah.php?mk=big-data">Sebagai Andi</button>, buka UAS, isi jawabannya, lalu kirim. Ada juga kuis berwaktu dan tugas kelompok bersama Bunga.</li>
+<li><button type="button" data-sebagai="DOSEN" data-ke="lms.php?mk=1">Sebagai dosen</button>, buka UAS, minta usulan AI, ubah bila perlu, lalu sahkan nilainya.</li>
+<li><button type="button" data-sebagai="SIM001" data-ke="kuliah.php?mk=big-data">Kembali sebagai Andi</button> untuk melihat nilai dan catatan perbaikannya.</li>
+<li><button type="button" data-sebagai="DOSEN" data-ke="obe.php?mk=1#ringkasan">Lihat rekap OBE</button>, yang berubah setiap kali nilai disahkan.</li>
+</ol>
+<label for="ai">Asisten AI di simulasi</label>
+<select id="ai"><option value="contoh">Usulan contoh, bukan AI sungguhan</option><option value="salin">Salin perintah ke Claude, tempel hasilnya</option></select>
+<p>Kunci AI tidak boleh ditaruh di website publik, jadi AI yang langsung menilai baru bisa dipakai di server kampus.</p>
+</div></details>
+<button type="button" id="ulang">Atur ulang</button>
+</div>
+</header>
+<p id="kabar" role="status">Menyiapkan simulasi.</p>
+<iframe title="LMS" name="lms"></iframe>
+<noscript><p class="wadah">Halaman ini memerlukan JavaScript.</p></noscript>
+<script type="module" src="simulasi.js"></script>
+</body>
+</html>

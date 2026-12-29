@@ -398,7 +398,7 @@ function nilaiKomponen(int $mk): array
         $nilai[$b['kegiatan_id']][$b['pengguna_id']] = (float) $b['nilai'];
     }
     $perCpmk = [];
-    foreach (kueri("SELECT a.kegiatan_id, a.pengguna_id, s.cpmk, SUM(COALESCE(j.poin, 0)) / SUM(s.poin) * 100 AS nilai
+    foreach (kueri("SELECT a.kegiatan_id, a.pengguna_id, s.cpmk, 100.0 * SUM(COALESCE(j.poin, 0)) / SUM(s.poin) AS nilai
         FROM kiriman_anggota a JOIN kiriman r ON r.id = a.kiriman_id JOIN kegiatan g ON g.id = a.kegiatan_id JOIN soal s ON s.kegiatan_id = g.id
         LEFT JOIN jawaban j ON j.kiriman_id = r.id AND j.soal_id = s.id
         WHERE g.mata_kuliah_id = ? AND r.dinilai IS NOT NULL AND s.cpmk <> '' GROUP BY a.kegiatan_id, a.pengguna_id, s.cpmk", [$mk]) as $b) {

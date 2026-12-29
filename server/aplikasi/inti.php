@@ -34,7 +34,8 @@ function db(): PDO
     static $pdo = null;
     if ($pdo === null) {
         $k = konfigurasi();
-        $pdo = new PDO("mysql:host={$k['db_host']};dbname={$k['db_nama']};charset=utf8mb4", $k['db_pengguna'], $k['db_sandi'], [
+        // Halaman simulasi (folder simulasi/ di repositori) memasang database sendiri di sini.
+        $pdo = isset($k['pdo']) ? $k['pdo']() : new PDO("mysql:host={$k['db_host']};dbname={$k['db_nama']};charset=utf8mb4", $k['db_pengguna'], $k['db_sandi'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,

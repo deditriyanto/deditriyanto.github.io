@@ -43,6 +43,9 @@ function panggilAi(array $isi, string $sistem, ?array $skema = null): string
         throw new GalatAi('Kunci AI belum diisi di konfigurasi.php.');
     }
     $k = konfigurasi();
+    if (isset($k['ai_contoh'])) {
+        return $k['ai_contoh']($isi, $skema); // hanya di halaman simulasi
+    }
     $tubuh = [
         'model' => ($k['model_ai'] ?? '') ?: 'claude-opus-5-6',
         'max_tokens' => 16000,
