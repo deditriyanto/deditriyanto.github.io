@@ -28,3 +28,15 @@ Semua isi yang sering berubah ada di satu berkas: `isi.js`. Buka berkas itu di G
 - Jangan menaruh nilai, NIM, atau nama mahasiswa asli di repositori ini, karena isinya publik.
 - Jangan menaruh kunci AI di sini. Sambungan AI langsung memerlukan versi server.
 - Rumus ada di `aset/obe-hitung.js` dan sama dengan file Excel "Rekap Capaian CPL-CPMK".
+
+## LMS untuk mahasiswa (folder server)
+
+- LMS memerlukan server dengan PHP dan MySQL, jadi tidak berjalan di GitHub Pages. Cara memasang dan alurnya ada di `server/PASANG.md`.
+- Repositori ini publik. Jangan menaruh soal, kunci jawaban, data mahasiswa, atau `konfigurasi.php` di sini.
+
+## Simulasi LMS (simulasi/)
+
+- `simulasi/` menjalankan kode LMS dari folder `server/` langsung di browser, tanpa server. Alamatnya https://deditriyanto.github.io/simulasi/
+- Nama, soal, dan nilainya fiktif (`simulasi/benih.php`). Perubahan hanya tersimpan di browser yang dipakai mencoba, jadi jangan dipakai untuk mengumpulkan tugas sungguhan.
+- Usulan AI di sana hanya contoh (`simulasi/usulan.php`). AI yang langsung menilai memerlukan server kampus.
+- Setelah LMS terpasang di server kampus, folder `simulasi/` boleh dihapus. Folder ini tidak ikut dalam paket `server/rakit.sh`.

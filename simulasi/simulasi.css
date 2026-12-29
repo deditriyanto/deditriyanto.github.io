@@ -1,0 +1,27 @@
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh}
+header{background:var(--tinta);color:#fff;padding:10px 24px;font-size:15px;line-height:1.45;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px}
+.tanda{flex:1 1 420px;max-width:760px}
+.alat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.alat button,summary{font:inherit;cursor:pointer}
+.peran{display:flex;border:1px solid var(--biru);border-radius:6px;overflow:hidden}
+.peran button{border:0;background:none;color:#fff;padding:8px 14px}
+.peran button+button{border-left:1px solid var(--biru)}
+.peran button[aria-pressed=true]{background:var(--biru);color:var(--tinta);font-weight:600}
+#ulang,summary{background:none;border:0;color:#fff;padding:8px 0;text-decoration:underline;text-underline-offset:5px;list-style:none}
+summary::-webkit-details-marker{display:none}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--biru);outline-offset:2px}
+.peran button:focus-visible{outline-offset:-5px;outline-color:currentColor}
+#panduan{position:relative}
+#panduan>div{position:absolute;right:0;top:100%;z-index:5;width:min(430px,calc(100vw - 32px));max-height:75dvh;overflow:auto;background:#fff;color:var(--tinta);border:1px solid var(--garis);border-radius:6px;padding:18px 20px;box-shadow:0 12px 32px #10263a33}
+#panduan ol{list-style:decimal;padding-left:20px;display:grid;gap:10px;margin-bottom:18px}
+#panduan ol button{border:0;background:none;padding:0;color:var(--tautan);text-decoration:underline;text-underline-offset:4px}
+#panduan button:focus-visible,#panduan select:focus-visible{outline-color:var(--oranye2)}
+#panduan label{font-weight:600}
+#panduan select{display:block;width:100%;margin:6px 0 10px;padding:9px;font:inherit;color:inherit;background:#fff;border:1px solid #6f8596;border-radius:6px}
+#kabar{padding:48px 24px;text-align:center}
+#kabar:empty{display:none}
+.siap #kabar{padding:10px 24px;background:var(--muda)}
+body:not(.siap) .alat,body:not(.siap) iframe{visibility:hidden}
+iframe{flex:1;width:100%;border:0;min-height:0}
+@media(max-width:640px){header{padding:8px 16px;font-size:14px}.alat{gap:4px 16px}.peran button{padding:7px 10px}#panduan{position:static}#panduan>div{left:16px;right:16px;top:auto}}
