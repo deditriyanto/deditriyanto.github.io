@@ -13,4 +13,8 @@ return [
     'https' => true,
 
     'ukuran_berkas_mb' => 20,
+
+    // Kunci API Claude untuk asisten AI (https://platform.claude.com). Kosongkan jika belum ada; penilaian tetap bisa lewat salin perintah.
+    'kunci_ai' => '',
+    'model_ai' => 'claude-opus-5-6',
 ];

@@ -4,7 +4,7 @@ declare(strict_types=1);
 const BATAS_GAGAL_AKUN = 5;
 const BATAS_GAGAL_IP = 100; // Satu jaringan kampus sering memakai satu alamat IP.
 const LAMA_KUNCI = 900;
-const EKSTENSI = ['pdf', 'ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'zip', 'ipynb', 'png', 'jpg', 'jpeg'];
+const EKSTENSI = ['pdf', 'ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'zip', 'ipynb', 'py', 'sql', 'md', 'png', 'jpg', 'jpeg'];
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -233,28 +233,37 @@ function hapusBerkas(string $nilai): void
     }
 }
 
-/** Mengolah isian tautan atau unggahan. Nilai lama dipakai jika tidak ada yang diubah. */
-function terimaTautan(string $kolom, string $lama): string
+/** Menyimpan satu unggahan. Mengembalikan id berkas, atau null jika tidak ada yang diunggah. */
+function terimaBerkas(?array $berkas, int $mk, ?int $kiriman = null): ?int
 {
-    $berkas = $_FILES[$kolom . '_berkas'] ?? null;
-    if ($berkas && $berkas['error'] !== UPLOAD_ERR_NO_FILE) {
-        $maks = (int) konfigurasi()['ukuran_berkas_mb'];
-        if (in_array($berkas['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $berkas['size'] > $maks * 1048576) {
-            throw new InvalidArgumentException('Berkas terlalu besar.');
-        }
-        if ($berkas['error'] !== UPLOAD_ERR_OK) {
-            throw new RuntimeException('Unggahan gagal, kode ' . $berkas['error']);
-        }
-        $asli = basename(str_replace('\\', '/', $berkas['name']));
-        if (!in_array(strtolower(pathinfo($asli, PATHINFO_EXTENSION)), EKSTENSI, true)) {
-            throw new InvalidArgumentException('Jenis berkas ini tidak didukung. Pakai ' . implode(', ', EKSTENSI) . '.');
-        }
-        $simpan = bin2hex(random_bytes(16));
-        if (!move_uploaded_file($berkas['tmp_name'], __DIR__ . '/berkas/' . $simpan)) {
-            throw new RuntimeException('Folder aplikasi/berkas tidak bisa ditulisi');
-        }
-        kueri('INSERT INTO berkas (nama_asli, nama_simpan) VALUES (?, ?)', [mb_substr($asli, -200), $simpan]);
-        return 'berkas:' . db()->lastInsertId();
+    if (!$berkas || !is_int($berkas['error'] ?? null) || $berkas['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    $maks = (int) konfigurasi()['ukuran_berkas_mb'];
+    if (in_array($berkas['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $berkas['size'] > $maks * 1048576) {
+        throw new InvalidArgumentException("Berkas terlalu besar. Batasnya $maks MB.");
+    }
+    if ($berkas['error'] !== UPLOAD_ERR_OK) {
+        throw new RuntimeException('Unggahan gagal, kode ' . $berkas['error']);
+    }
+    $asli = basename(str_replace('\\', '/', $berkas['name']));
+    if (!in_array(strtolower(pathinfo($asli, PATHINFO_EXTENSION)), EKSTENSI, true)) {
+        throw new InvalidArgumentException('Jenis berkas ini tidak didukung. Pakai ' . implode(', ', EKSTENSI) . '.');
+    }
+    $simpan = bin2hex(random_bytes(16));
+    if (!move_uploaded_file($berkas['tmp_name'], __DIR__ . '/berkas/' . $simpan)) {
+        throw new RuntimeException('Folder aplikasi/berkas tidak bisa ditulisi');
+    }
+    kueri('INSERT INTO berkas (mata_kuliah_id, kiriman_id, nama_asli, nama_simpan) VALUES (?, ?, ?, ?)', [$mk, $kiriman, mb_substr($asli, -200), $simpan]);
+    return (int) db()->lastInsertId();
+}
+
+/** Mengolah isian tautan atau unggahan. Nilai lama dipakai jika tidak ada yang diubah. */
+function terimaTautan(string $kolom, string $lama, int $mk): string
+{
+    $id = terimaBerkas($_FILES[$kolom . '_berkas'] ?? null, $mk);
+    if ($id) {
+        return 'berkas:' . $id;
     }
     $alamat = kirim($kolom);
     if ($alamat !== '') {
@@ -266,9 +275,24 @@ function terimaTautan(string $kolom, string $lama): string
     return str_starts_with($lama, 'berkas:') && kirim($kolom . '_hapus') === '' ? $lama : '';
 }
 
+function isianTautan(string $kolom, string $label, string $nilai): string
+{
+    $berkas = str_starts_with($nilai, 'berkas:') ? (string) kueri('SELECT nama_asli FROM berkas WHERE id = ?', [(int) substr($nilai, 7)])->fetchColumn() : '';
+    return '<fieldset><legend>' . $label . '</legend>'
+        . ($berkas === '' ? '' : '<p>' . tautan($nilai, $berkas) . '</p><label class="centang"><input type="checkbox" name="' . $kolom . '_hapus" value="1"> Hapus berkas ini</label>')
+        . '<label>Unggah berkas<input type="file" name="' . $kolom . '_berkas" accept=".' . implode(',.', EKSTENSI) . '"></label>'
+        . '<label>atau tautan<input type="url" name="' . $kolom . '" value="' . ($berkas === '' ? e($nilai) : '') . '" placeholder="https://"></label></fieldset>';
+}
+
+function tombol(string $aksi, string $teks, int $id = 0, string $yakin = '', string $tambahan = ''): string
+{
+    return '<form method="post"' . ($yakin === '' ? '' : ' data-yakin="' . e($yakin) . '"') . '>' . csrf() . $tambahan
+        . '<input type="hidden" name="id" value="' . $id . '"><button class="teks" name="aksi" value="' . $aksi . '">' . $teks . '</button></form>';
+}
+
 /* Tampilan */
 
-function kepala(string $judul, ?array $p = null): void
+function kepala(string $judul, ?array $p = null, string $tambahan = ''): void
 {
     ?><!DOCTYPE html>
 <html lang="id">
@@ -281,12 +305,13 @@ function kepala(string $judul, ?array $p = null): void
 <link rel="icon" href="aset/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="aset/gaya.css">
 <link rel="stylesheet" href="aset/kelola.css">
+<?= $tambahan ?>
 </head>
 <body>
 <a class="lewati" href="#isi">Langsung ke isi</a>
 <header class="wadah kepala">
 <a class="nama" href="index.html">Dedi Triyanto</a>
-<nav aria-label="Menu utama"><?php if ($p && $p['peran'] === 'dosen'): ?><a href="dosen.php">Mahasiswa</a><a href="dosen.php?bagian=kuliah">Kelola mata kuliah</a><?php endif ?><a href="kuliah.php">Mata kuliah</a><?php if ($p): ?><a href="sandi.php">Password</a><form method="post" action="keluar.php"><?= csrf() ?><button>Keluar</button></form><?php else: ?><a href="publikasi.html">Publikasi</a><a href="index.html#kontak">Kontak</a><?php endif ?></nav>
+<nav aria-label="Menu utama"><?php if ($p && $p['peran'] === 'dosen'): ?><a href="lms.php">Perkuliahan</a><a href="obe.php">Penilaian OBE</a><a href="dosen.php">Akun mahasiswa</a><?php endif ?><a href="kuliah.php">Mata kuliah</a><?php if ($p): ?><a href="sandi.php">Password</a><form method="post" action="keluar.php"><?= csrf() ?><button>Keluar</button></form><?php else: ?><a href="publikasi.html">Publikasi</a><a href="index.html#kontak">Kontak</a><?php endif ?></nav>
 </header>
 <main id="isi">
 <?php
@@ -296,11 +321,12 @@ function kepala(string $judul, ?array $p = null): void
     }
 }
 
-function kaki(): void
+function kaki(string $skrip = ''): void
 {
     ?></main>
 <footer class="kaki kecil"><div class="wadah"><p><a href="index.html#kontak">Kontak dan konsultasi</a></p><p>Rekayasa Sistem Komputer, FMIPA, Universitas Tanjungpura</p></div></footer>
 <script src="aset/kelola.js"></script>
+<?= $skrip ?>
 </body>
 </html>
 <?php

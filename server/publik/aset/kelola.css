@@ -24,3 +24,47 @@ th,td{text-align:left;padding:10px 20px 10px 0;border-bottom:1px solid var(--gar
 td:nth-child(2){white-space:normal;min-width:160px}
 .aksi{display:flex;gap:18px}.aksi button{padding:0}
 .bahaya{margin-top:56px}
+.galat{color:var(--oranye2)}
+.kelola h1+.aksi{margin-top:-8px}
+.kelola .aksi{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-block:16px}
+.kelola h2 small,.soal small,summary small{font-size:16px;font-weight:400;color:var(--abu);letter-spacing:0}
+.submenu{display:flex;overflow-x:auto;gap:28px;border-bottom:1px solid var(--garis)}
+.submenu a{flex:none;padding:12px 0 10px;border-bottom:3px solid transparent;text-decoration:none}
+.submenu a[aria-current]{color:var(--tinta);font-weight:600;border-color:var(--tautan)}
+.status{padding:4px 12px;border-radius:6px;background:#fdebe6;font-weight:600}.status.terbit{background:var(--muda)}
+.isian.lebar{max-width:820px}
+.dua-kolom{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px 28px}
+.kelola select,.kelola td input,.kerja input[type=file],.kerja textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #6f8596;border-radius:6px}
+.kelola td input{margin:0;padding:7px 9px;min-width:130px}.kelola td .angka{min-width:0;width:76px;text-align:right}
+.kelola :is(select,input,textarea):disabled{background:#f1f5f8;color:var(--abu)}
+.kelola :is(select,input,textarea):focus-visible{outline:3px solid var(--oranye2);outline-offset:2px}
+.kelola table{margin-bottom:20px}.kelola table small{font-weight:400;color:var(--abu)}
+.kelola td{vertical-align:middle}
+.matriks th:nth-child(n+3){white-space:normal;min-width:120px;vertical-align:bottom;font-weight:400}
+.temuan li{padding:10px 0;border-bottom:1px solid var(--garis)}
+.kotak-ai{background:var(--muda);padding:20px 24px;border-radius:6px;margin-block:24px}.kotak-ai h2{margin:0 0 8px;font-size:22px}
+.kotak-ai textarea{display:block;width:100%;font:15px/1.5 inherit;font-family:inherit;padding:10px;border:1px solid #6f8596;border-radius:6px;margin-block:8px}
+.soal{border:0;border-top:1px solid var(--garis);border-radius:0;padding:28px 0;display:block;max-width:820px}
+.soal h2,.soal legend{font-size:21px;font-weight:600;margin:0 0 8px;padding:0}
+.soal legend{float:left;width:100%}.soal legend+*{clear:both}
+.soal label{display:block;margin-top:14px;font-weight:600}
+.soal .centang,.isian .centang{display:flex;gap:12px;align-items:baseline;font-weight:400;padding:4px 0;margin-top:6px}
+.jawaban{margin-top:12px;padding:14px 18px;border-left:3px solid var(--biru);background:#f6fafd}
+.usulan{margin-top:14px;font-size:16px;color:var(--abu)}.usulan b{color:var(--tinta)}
+.poin-isi input{max-width:120px}
+.perbaikan{margin-top:14px}.perbaikan h3{font-size:17px}
+.fakta{display:flex;flex-wrap:wrap;gap:12px 40px;margin-bottom:24px}.fakta dt{font-size:15px;color:var(--abu)}.fakta dd{font-weight:600}
+.bacaan{max-width:720px;margin-bottom:20px}
+.hasil-nilai{display:flex;flex-wrap:wrap;gap:16px 48px;align-items:baseline;background:var(--muda);padding:24px 28px;border-radius:6px;margin-block:24px}.hasil-nilai b{font-size:52px;font-weight:500;line-height:1}.hasil-nilai h2{font-size:18px;font-weight:600;margin:0}.hasil-nilai div{flex:1 1 320px}
+.bilah{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px 24px;background:#fff;padding:12px 0;border-bottom:1px solid var(--garis)}.bilah b{font-size:20px;font-variant-numeric:tabular-nums}
+.pekan{padding-block:64px 80px}.pekan h2{margin-bottom:12px}.pekan h2+p{margin-bottom:16px}
+.pekan summary{display:flex;flex-wrap:wrap;gap:0 20px;align-items:baseline;list-style:none}.pekan summary::-webkit-details-marker{display:none}
+.pekan summary .no{width:28px;color:var(--abu);font-variant-numeric:tabular-nums}.pekan summary b{flex:1 1 220px;font-size:20px;font-weight:500}
+.pekan .rinci{padding:4px 0 24px 48px;display:grid;gap:16px;max-width:820px}.pekan h3{font-size:16px;font-weight:600}.pekan .lain{font-size:22px;margin:40px 0 8px}
+.kegiatan li{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:baseline;padding:11px 0;border-top:1px solid var(--garis)}.kegiatan a{font-weight:600}.kegiatan .jenis{min-width:120px;color:var(--abu)}
+.tugas .perlu{flex:1 1 100%}.tugas .perlu h2{font-size:24px;margin-bottom:10px}.tugas .perlu a{padding:0}
+.kosong-baris{padding:20px 0}
+@media(max-width:640px){.pekan .rinci{padding-left:0}.kegiatan .jenis{flex-basis:100%}.kelola{padding-block:36px 64px}}
+.aksi button.tombol{padding:12px 22px}
+.kabar:empty{display:none}
+.bilah+.soal{border-top:0}

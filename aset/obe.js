@@ -7,8 +7,13 @@
   const KUNCI = 'penilaian-obe';
   const TAB = { ringkasan: 'Ringkasan', nilai: 'Isi nilai', mahasiswa: 'Capaian mahasiswa', borang: 'Borang dan tindak lanjut', asisten: 'Asisten AI', pengaturan: 'Pengaturan' };
 
+  // Di server kampus, nilai berasal dari LMS dan susunan OBE disimpan di database.
+  const server = typeof OBE_SERVER === 'undefined' ? null : OBE_SERVER;
+  const aturPisah = (m, pisah) => { if (server) m.pisah = pisah; else OBE.aturPisah(m, pisah); };
+
   let data = { aktif: OBE_CONTOH.id, mk: [salinan(OBE_CONTOH)] };
-  try { const s = JSON.parse(localStorage.getItem(KUNCI)); if (s?.mk?.length) data = s; } catch { /* mulai dari contoh */ }
+  if (!server) try { const s = JSON.parse(localStorage.getItem(KUNCI)); if (s?.mk?.length) data = s; } catch { /* mulai dari contoh */ }
+  if (server) TAB.nilai = 'Nilai';
   let sebelum = null;
   let sample = null;
   let batal = null;
@@ -18,6 +23,7 @@
   const tab = () => (TAB[location.hash.slice(1)] ? location.hash.slice(1) : 'ringkasan');
   let gagalSimpan = false;
   const simpan = () => {
+    if (server) { server.simpan(mk(), () => kabar('Perubahan belum tersimpan. Periksa koneksi, lalu ubah sekali lagi.', { galat: true })); return; }
     try { localStorage.setItem(KUNCI, JSON.stringify(data)); gagalSimpan = false; } catch {
       if (!gagalSimpan) kabar('Browser ini tidak bisa menyimpan data. Nilai akan hilang saat halaman ditutup.', { galat: true });
       gagalSimpan = true;
@@ -32,7 +38,7 @@
     const m = mk();
     const r = OBE.rekap(m);
     const capai = r.cpmk.filter((x) => x.capai).length;
-    $('[data-judul]').innerHTML = `<div><h1>${aman(m.nama)}</h1><p>${m.contoh ? 'Contoh penilaian OBE dengan nilai mahasiswa fiktif.' : `${aman(m.prodi)}.`} Tahun akademik ${aman(m.tahun)}.</p>
+    $('[data-judul]').innerHTML = `<div><h1>${aman(m.nama)}</h1><p>${m.contoh ? 'Contoh penilaian OBE dengan nilai mahasiswa fiktif.' : `${aman(m.prodi)}.`} ${m.tahun ? `Tahun akademik ${aman(m.tahun)}.` : ''}</p>
 ${data.mk.length > 1 ? `<select id="pilih-mk" aria-label="Pilih mata kuliah">${data.mk.map((x) => `<option value="${aman(x.id)}"${x === m ? ' selected' : ''}>${aman(x.nama)}</option>`).join('')}</select>` : ''}</div>
 <dl><div><dt>CPMK mencapai target</dt><dd>${r.hasil.length ? `${capai} <small>dari ${m.cpmk.length}</small>` : 'Belum ada'}</dd></div><div><dt>Nilai lengkap</dt><dd>${r.hasil.length} <small>dari ${m.nilai.length} mahasiswa</small></dd></div></dl>`;
   };
@@ -44,7 +50,7 @@ ${data.mk.length > 1 ? `<select id="pilih-mk" aria-label="Pilih mata kuliah">${d
   const panel = {
     ringkasan(m) {
       const r = OBE.rekap(m);
-      if (!r.hasil.length) return `<section><h2>Belum ada nilai yang lengkap</h2><p class="redup">Isi nilai per komponen, atau unggah dari Excel. Capaian CPMK dan CPL akan terhitung sendiri.</p><a class="tombol" href="#nilai">Isi nilai</a></section>`;
+      if (!r.hasil.length) return `<section><h2>Belum ada nilai yang lengkap</h2><p class="redup">${server ? 'Capaian CPMK dan CPL muncul setelah semua komponen seorang mahasiswa selesai dinilai di LMS.' : 'Isi nilai per komponen, atau unggah dari Excel. Capaian CPMK dan CPL akan terhitung sendiri.'}</p>${server ? '' : '<a class="tombol" href="#nilai">Isi nilai</a>'}${daftarTemuan()}</section>`;
       const kurang = r.cpmk.filter((x) => !x.capai);
       const orang = r.hasil.map((h) => ({ no: h.no, k: m.cpmk.filter((c) => h.nilai[c.kode] !== null && !OBE.lulus(m, h.nilai[c.kode])) })).filter((h) => h.k.length);
       const sumbu = `<div class="batang kaki2"><span></span><div class="sumbu"><span style="left:${m.target}%">Target ${m.target}%</span></div><span></span></div>`;
@@ -59,6 +65,8 @@ ${kurang.length ? '<div class="aksi"><a class="tombol" href="#borang">Isi tindak
 
     nilai(m) {
       const kol = OBE.kolom(m);
+      if (server) return `<section><h2>Nilai per komponen</h2><p class="redup">Terisi otomatis dari kegiatan LMS yang nilainya sudah disahkan. Nilai komponen adalah rerata berbobot kegiatannya, dan baru muncul setelah semua kegiatannya dinilai. Untuk mengubahnya, buka <a href="lms.php?mk=${server.nomor}&bagian=nilai">Nilai per kegiatan</a>.</p>
+${m.nilai.length ? `<div class="gulir"><table><thead><tr><th>No Mhs</th>${kol.map((k) => `<th class="a">${aman(k.nama)}</th>`).join('')}<th>Status</th></tr></thead><tbody>${m.nilai.map((x) => `<tr><th>${aman(x.no)}</th>${kol.map((k) => `<td class="a">${x.n[k.id] === undefined ? '-' : desimal(x.n[k.id], 2)}</td>`).join('')}<td>${statusTeks(m, x, kol) || 'Belum ada nilai'}</td></tr>`).join('')}</tbody></table></div>` : `<a class="tombol" href="lms.php?mk=${server.nomor}&bagian=peserta">Tambah peserta</a>`}${daftarTemuan()}</section>`;
       return `<section><h2>Isi nilai per komponen</h2><p class="redup">Cukup ${kol.length} nilai per mahasiswa, dari 0 sampai 100. Anda bisa menempel blok sel dari Excel langsung ke tabel. Pakai nomor samaran, bukan nama.</p>
 <div class="aksi"><button class="tombol" data-aksi="unggah">Unggah Excel atau CSV</button><button class="teks" data-aksi="tambah">Tambah mahasiswa</button><button class="teks" data-aksi="kosong">Kosongkan nilai</button>${m.id === OBE_CONTOH.id ? '<button class="teks" data-aksi="contoh">Pakai nilai contoh</button>' : ''}</div>
 <div class="gulir"><table class="isian"><thead><tr><th>No Mhs</th>${kol.map((k) => `<th>${aman(k.nama)}<br><small class="redup">${k.cpmk.reduce((a, c) => a + OBE.bobot(m, c, k.komponen), 0)}%</small></th>`).join('')}<th>Status</th><th></th></tr></thead>
@@ -102,7 +110,7 @@ ${/tindak|soal/.test(p.tugas) ? `<label>${p.tugas === 'soal' ? 'CPMK' : 'Capaian
 ${p.tugas === 'soal' ? `<label>Komponen<select id="ai-komponen" data-m="komponen">${opsi(komp.map((k) => [k, k]), p.komponen)}</select></label>` : ''}
 <label>Catatan Anda (boleh kosong)<textarea id="ai-catatan" rows="5" data-m="catatan" placeholder="${aman(ASISTEN.tugas[p.tugas].catatan)}">${aman(p.catatan)}</textarea></label>
 <div class="aksi" style="margin:0">${sample ? `<button class="tombol" data-aksi="jalankan">${batal ? 'Hentikan' : 'Buat draf'}</button><button class="teks" data-aksi="salin-perintah">Salin perintah</button>` : '<button class="tombol" data-aksi="salin-perintah">Salin perintah</button><a href="https://claude.ai/new" target="_blank" rel="noopener">Buka Claude</a>'}</div>
-${sample ? '' : '<p class="redup">Di website publik, asisten belum tersambung langsung karena kunci AI tidak aman ditaruh di sini. Salin perintahnya, tempel di Claude, lalu tempel jawabannya ke kotak draf.</p>'}
+${sample ? '' : `<p class="redup">${server ? 'Asisten belum tersambung langsung karena kunci AI belum diisi di server.' : 'Di website publik, asisten belum tersambung langsung karena kunci AI tidak aman ditaruh di sini.'} Salin perintahnya, tempel di Claude, lalu tempel jawabannya ke kotak draf.</p>`}
 <p class="redup">Yang dikirim hanya rumusan CPL dan CPMK, bobot, rekap kelas, dan catatan Anda. Nomor dan nilai per mahasiswa tidak ikut. Jangan menulis nama mahasiswa di catatan.</p>
 <details><summary>Lihat perintah lengkap</summary><pre data-perintah>${aman(ASISTEN.perintah(m, p))}</pre></details></div>
 <div class="tumpuk"><label>Draf<textarea id="ai-hasil" rows="18" data-m="hasil" placeholder="${sample ? 'Draf akan muncul di sini dan bisa Anda ubah.' : 'Tempel jawaban Claude di sini.'}">${aman(p.hasil)}</textarea></label>
@@ -117,19 +125,25 @@ ${sample ? '' : '<p class="redup">Di website publik, asisten belum tersambung la
 <section><h2>Bobot penilaian (%)</h2><p class="redup">Isi bobot setiap komponen untuk CPMK yang diukurnya. Jumlah seluruhnya harus 100.</p>
 <div class="gulir"><table class="isian"><thead><tr><th>CPMK</th>${m.komponen.map((k) => `<th>${aman(k.nama)}</th>`).join('')}<th class="a">Total</th></tr></thead><tbody>${m.cpmk.map((c) => `<tr><td><b>${aman(c.kode)}</b></td>${m.komponen.map((k) => `<td><input inputmode="decimal" id="bobot-${aman(c.kode)}-${aman(k.id)}" data-bobot="${aman(c.kode)}" data-komp="${aman(k.id)}" value="${OBE.bobot(m, c.kode, k.id) || ''}" placeholder="0" aria-label="Bobot ${aman(k.nama)} untuk ${aman(c.kode)}"></td>`).join('')}<td class="a">${desimal(OBE.bobotCpmk(m, c.kode), 2)}</td></tr>`).join('')}</tbody>
 <tfoot><tr><th>Total</th>${m.komponen.map((k) => `<td><span class="jml">${desimal(OBE.bobotKomponen(m, k.id), 2)}</span></td>`).join('')}<td class="a${total === 100 ? '' : ' rendah'}">${desimal(total, 2)}</td></tr></tfoot></table></div>
-<label class="centang" style="margin-top:24px"><input type="checkbox" id="atur-pisah"${m.pisah ? ' checked' : ''}><span><b>Pisahkan nilai komponen yang mengukur beberapa CPMK.</b> Misalnya, UAS diisi dua nilai, satu per CPMK, sehingga capaian keduanya bisa dibedakan. Saat diaktifkan, nilai lama disalin ke setiap bagian; saat dimatikan, bagian-bagiannya digabung menjadi rerata berbobot.</span></label></section>
+<label class="centang" style="margin-top:24px"><input type="checkbox" id="atur-pisah"${m.pisah ? ' checked' : ''}><span><b>Pisahkan nilai komponen yang mengukur beberapa CPMK.</b> ${server ? 'Misalnya, nilai UAS dihitung terpisah untuk setiap CPMK dari soal yang mengukurnya, sehingga capaian keduanya bisa dibedakan.' : 'Misalnya, UAS diisi dua nilai, satu per CPMK, sehingga capaian keduanya bisa dibedakan. Saat diaktifkan, nilai lama disalin ke setiap bagian; saat dimatikan, bagian-bagiannya digabung menjadi rerata berbobot.'}</span></label></section>
 <section><h2>Pemeriksaan bobot dan pemetaan</h2>${temuan(m)}</section>
 <section><h2>CPL dan CPMK</h2><div class="gulir"><table><thead><tr><th>Kode</th><th>Rumusan</th><th>Mendukung</th></tr></thead><tbody>${m.cpmk.map((c) => `<tr><th>${aman(c.kode)}</th><td style="min-width:240px">${aman(c.isi)}</td><td>${aman(c.cpl.join(', '))}</td></tr>`).join('')}${m.cpl.map((l) => `<tr><th>${aman(l.kode)}</th><td>${aman(l.isi)}</td><td>${aman(l.aspek)}</td></tr>`).join('')}</tbody></table></div></section>
-<section><h2>Mata kuliah</h2><p class="redup">Unggah file template Rekap Capaian CPL-CPMK untuk menambah mata kuliah lain.</p><div class="aksi"><button class="tombol" data-aksi="unggah">Unggah file mata kuliah</button>${data.mk.length > 1 ? `<button class="teks" data-aksi="hapus-mk">Hapus ${aman(m.nama)}</button>` : ''}<button class="teks" data-aksi="awal">Kembalikan semua ke contoh awal</button></div></section>`;
+<section><h2>Mata kuliah</h2><p class="redup">${server ? 'Unggah file template Rekap Capaian CPL-CPMK untuk mengganti CPL, CPMK, komponen, dan bobot mata kuliah ini.' : 'Unggah file template Rekap Capaian CPL-CPMK untuk menambah mata kuliah lain.'}</p><div class="aksi"><button class="tombol" data-aksi="unggah">Unggah file mata kuliah</button>${data.mk.length > 1 ? `<button class="teks" data-aksi="hapus-mk">Hapus ${aman(m.nama)}</button>` : ''}${server ? '' : '<button class="teks" data-aksi="awal">Kembalikan semua ke contoh awal</button>'}</div></section>`;
     },
   };
 
+  const daftarTemuan = () => (server?.temuan.length ? `<h3 style="margin-top:28px">Yang masih kurang</h3><ul class="periksa">${server.temuan.map((t) => `<li>${aman(t)}</li>`).join('')}</ul>` : '');
   const statusTeks = (m, x, kol) => { const s = OBE.status(m, x, kol); return s && s !== 'OK' ? `<span class="rendah">${s}</span>` : s === 'OK' ? 'Lengkap' : ''; };
   const statusCapai = (x) => (x.capai === null ? 'Belum ada data' : x.capai ? 'Mencapai target' : 'Di bawah target');
   const temuan = (m) => { const t = OBE.periksa(m); return t.length ? `<ul class="periksa">${t.map((x) => `<li>${x.berat ? '<span class="rendah">Perlu diperbaiki:</span> ' : ''}${aman(x.teks)}</li>`).join('')}</ul>` : '<p>Tidak ada masalah yang ditemukan.</p>'; };
 
   const gambar = () => {
     const t = tab();
+    if (!mk().cpmk.length) {
+      $('[data-judul]').innerHTML = `<div><h1>${aman(mk().nama)}</h1></div>`;
+      $('[data-panel]').innerHTML = '<section><h2>CPL dan CPMK belum diisi</h2><p class="redup">Unggah file template Rekap Capaian CPL-CPMK mata kuliah ini. CPL, CPMK, komponen, dan bobotnya terbaca otomatis.</p><button class="tombol" data-aksi="unggah">Unggah file Excel</button></section>';
+      return;
+    }
     judul();
     $('[data-tab]').innerHTML = Object.entries(TAB).map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ''}>${n}</a>`).join('');
     const aktif = $('[data-tab] [aria-current]');
@@ -157,7 +171,7 @@ ${sample ? '' : '<p class="redup">Di website publik, asisten belum tersambung la
     } catch (e) {
       if (e?.text) isi(e.text);
       if (e?.code === 'not_granted') { sample = null; kabar('Izin memakai Claude tidak diberikan. Anda masih bisa menyalin perintahnya.', { galat: true }); }
-      else if (!kendali.signal.aborted) kabar(e?.code === 'rate_limited' ? 'Batas pemakaian Claude tercapai. Coba lagi beberapa saat lagi.' : 'Draf gagal dibuat. Coba sekali lagi.', { galat: true });
+      else if (!kendali.signal.aborted) kabar(e?.pesan || (e?.code === 'rate_limited' ? 'Batas pemakaian Claude tercapai. Coba lagi beberapa saat lagi.' : 'Draf gagal dibuat. Coba sekali lagi.'), { galat: true });
     }
     batal = null;
     if (tab() === 'asisten') gambar();
@@ -228,7 +242,7 @@ ${sample ? '' : '<p class="redup">Di website publik, asisten belum tersambung la
     const m = mk();
     const ulang = () => { simpan(); const id = document.activeElement?.id; gambar(); if (id) document.getElementById(id)?.focus(); };
     if (t.id === 'pilih-mk') { data.aktif = t.value; minta.hasil = ''; kabar(''); ulang(); }
-    else if (t.id === 'atur-pisah') { const pisah = t.checked; ubah(pisah ? 'Nilai dipisah per CPMK. Sesuaikan nilainya di Isi nilai.' : 'Nilai digabung kembali per komponen.', () => OBE.aturPisah(m, pisah)); }
+    else if (t.id === 'atur-pisah') { const pisah = t.checked; ubah(pisah ? 'Nilai dipisah per CPMK. Sesuaikan nilainya di Isi nilai.' : 'Nilai digabung kembali per komponen.', () => aturPisah(m, pisah)); }
     else if (t.dataset.atur) {
       if (t.dataset.atur === 'tahun') m.tahun = t.value;
       else if (OBE.sah(OBE.angka(t.value))) m[t.dataset.atur] = Number(t.value);
@@ -238,9 +252,9 @@ ${sample ? '' : '<p class="redup">Di website publik, asisten belum tersambung la
       if (OBE.sah(v)) {
         // Bobot dapat mengubah susunan kolom terpisah, jadi nilainya digabung dulu lalu dipisah lagi.
         const pisah = m.pisah;
-        OBE.aturPisah(m, false);
+        aturPisah(m, false);
         (m.bobot[t.dataset.bobot] ||= {})[t.dataset.komp] = v;
-        OBE.aturPisah(m, pisah);
+        aturPisah(m, pisah);
       }
       setTimeout(ulang);
     } else if (['tugas', 'kode', 'komponen'].includes(t.dataset.m)) { if (t.dataset.m === 'tugas') minta.hasil = ''; ulang(); }
@@ -275,6 +289,12 @@ ${sample ? '' : '<p class="redup">Di website publik, asisten belum tersambung la
     try {
       const lembar = await BERKAS.baca(f);
       const baru = BERKAS.ambilMataKuliah(lembar);
+      if (server) {
+        if (!baru) { kabar('Berkas ini bukan template Rekap Capaian CPL-CPMK.', { galat: true }); return; }
+        const { id, nama, nilai, tindak, contoh, pisah, ...susunan } = baru;
+        ubah(`CPL, CPMK, dan bobot dari ${nama} dipakai untuk ${mk().nama}.`, () => Object.assign(mk(), susunan));
+        return;
+      }
       const lama = baru ? data.mk.find((x) => x.id === baru.id) : mk();
       const tujuan = baru || lama;
       if (lama && baru) { baru.tindak = lama.tindak; }
@@ -305,5 +325,5 @@ ${sample ? '' : '<p class="redup">Di website publik, asisten belum tersambung la
     if (scrollY > $('.tab').offsetTop) scrollTo(0, $('.tab').offsetTop);
   });
   gambar();
-  ASISTEN.sambung().then((s) => { sample = s; if (s && tab() === 'asisten') gambar(); });
+  (server ? Promise.resolve(server.ai) : ASISTEN.sambung()).then((s) => { sample = s; if (s && tab() === 'asisten') gambar(); });
 })();

@@ -28,3 +28,8 @@ Semua isi yang sering berubah ada di satu berkas: `isi.js`. Buka berkas itu di G
 - Jangan menaruh nilai, NIM, atau nama mahasiswa asli di repositori ini, karena isinya publik.
 - Jangan menaruh kunci AI di sini. Sambungan AI langsung memerlukan versi server.
 - Rumus ada di `aset/obe-hitung.js` dan sama dengan file Excel "Rekap Capaian CPL-CPMK".
+
+## LMS untuk mahasiswa (folder server)
+
+- LMS memerlukan server dengan PHP dan MySQL, jadi tidak berjalan di GitHub Pages. Cara memasang dan alurnya ada di `server/PASANG.md`.
+- Repositori ini publik. Jangan menaruh soal, kunci jawaban, data mahasiswa, atau `konfigurasi.php` di sini.

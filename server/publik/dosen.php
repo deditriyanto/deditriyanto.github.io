@@ -1,42 +1,18 @@
 <?php
 require __DIR__ . '/muat.php';
+require APLIKASI . '/lms.php';
 $p = wajibMasuk('dosen');
 
 // Kolom tiap daftar di halaman mata kuliah. Nama tabel dan kolom hanya berasal dari sini.
 const DAFTAR = [
-    'materi' => ['judul' => 'Materi per pertemuan', 'urut' => 'urutan, id', 'kolom' => [
-        'urutan' => ['Urutan', 'angka'], 'topik' => ['Topik', 'wajib'], 'slide' => ['Slide', 'tautan'], 'latihan' => ['Latihan', 'tautan']]],
-    'tugas' => ['judul' => 'Tugas', 'urut' => 'tanggal IS NULL, tanggal, id', 'kolom' => [
-        'judul' => ['Judul', 'wajib'], 'tanggal' => ['Dikumpulkan', 'tanggal'], 'petunjuk' => ['Petunjuk', 'tautan']]],
-    'penilaian' => ['judul' => 'Penilaian', 'urut' => 'urutan, id', 'kolom' => [
+    'materi' => ['judul' => 'Rencana per pekan (RPS)', 'urut' => 'urutan, id', 'kolom' => [
+        'urutan' => ['Pekan', 'angka'], 'topik' => ['Topik', 'wajib'], 'tanggal' => ['Tanggal kuliah', 'tanggal'], 'kemampuan' => ['Kemampuan akhir (Sub-CPMK)', 'panjang'],
+        'cpmk' => ['CPMK, misalnya CPMK061', 'teks'], 'uraian' => ['Pokok bahasan', 'panjang'], 'metode' => ['Metode pembelajaran', 'panjang'],
+        'slide' => ['Slide', 'tautan'], 'latihan' => ['Bahan latihan', 'tautan']]],
+    'penilaian' => ['judul' => 'Keterangan penilaian', 'urut' => 'urutan, id', 'kolom' => [
         'urutan' => ['Urutan', 'angka'], 'nama' => ['Nama', 'wajib'], 'bobot' => ['Bobot (%)', 'persen'], 'isi' => ['Keterangan', 'panjang']]],
 ];
 const KOLOM_KULIAH = ['nama' => 'Nama', 'kode' => 'Kode alamat', 'ringkasan' => 'Ringkasan', 'pengantar' => 'Pengantar', 'jenjang' => 'Jenjang', 'jadwal' => 'Jadwal', 'ruang' => 'Ruang', 'kelas' => 'Kelas'];
-
-function tambahMahasiswa(string $teks): string
-{
-    $baru = $ada = 0;
-    $salah = [];
-    $tambah = db()->prepare("INSERT IGNORE INTO pengguna (username, nama) VALUES (?, ?)");
-    db()->beginTransaction();
-    foreach (preg_split('/\R/', $teks) as $baris) {
-        if (trim($baris) === '') {
-            continue;
-        }
-        // Dua kolom dari Excel dipisah tab; koma dan titik koma juga diterima.
-        $b = preg_split('/[\t;,]/', trim($baris), 2);
-        $nim = rapiUsername($b[0]);
-        if (!preg_match('/^[A-Z0-9._-]{3,40}$/', $nim) || !preg_match('/\d/', $nim)) {
-            $salah[] = mb_substr(trim($baris), 0, 40);
-            continue;
-        }
-        $tambah->execute([$nim, mb_substr(trim($b[1] ?? ''), 0, 150)]);
-        $tambah->rowCount() ? $baru++ : $ada++;
-    }
-    db()->commit();
-    return "$baru mahasiswa ditambahkan." . ($ada ? " $ada sudah terdaftar." : '')
-        . ($salah ? ' Baris yang dilewati: ' . implode('; ', array_slice($salah, 0, 5)) . (count($salah) > 5 ? ', dan lainnya' : '') . '.' : '');
-}
 
 function simpanKuliah(int $id): int
 {
@@ -101,7 +77,7 @@ function simpanButir(string $tabel, int $id, int $mk): void
         };
     }
     foreach ($tautan as $kolom) {
-        $isi[$kolom] = terimaTautan($kolom, $lama[$kolom] ?? '');
+        $isi[$kolom] = terimaTautan($kolom, $lama[$kolom] ?? '', $mk);
     }
     simpanBaris($tabel, $id, $isi);
     foreach ($tautan as $kolom) {
@@ -141,6 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 break;
             case 'hapus-mahasiswa':
                 kueri('DELETE FROM pengguna' . $mhs, [$id]);
+                bersihkanKiriman();
                 pesan('Mahasiswa dihapus.');
                 break;
             case 'simpan-kuliah':
@@ -149,9 +126,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 break;
             case 'hapus-kuliah':
                 array_map(fn ($t) => hapusButir($t, 'mata_kuliah_id', $mk), array_keys(DAFTAR));
+                foreach (kueri('SELECT id FROM berkas WHERE mata_kuliah_id = ?', [$mk])->fetchAll(PDO::FETCH_COLUMN) as $berkas) {
+                    hapusBerkas("berkas:$berkas");
+                }
                 kueri('DELETE FROM mata_kuliah WHERE id = ?', [$mk]);
                 pesan('Mata kuliah dihapus.');
                 $kembali = 'dosen.php?bagian=kuliah';
+                break;
+            case 'tempel-rps':
+                pesan(tempelRps($mk, is_string($_POST['rps'] ?? null) ? $_POST['rps'] : ''));
+                $kembali .= '#materi';
                 break;
             case 'simpan-butir':
             case 'hapus-butir':
@@ -173,12 +157,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     alihkan($kembali);
 }
 
-function tombol(string $aksi, string $teks, int $id = 0, string $yakin = '', string $tambahan = ''): string
-{
-    return '<form method="post"' . ($yakin === '' ? '' : ' data-yakin="' . e($yakin) . '"') . '>' . csrf() . $tambahan
-        . '<input type="hidden" name="id" value="' . $id . '"><button class="teks" name="aksi" value="' . $aksi . '">' . $teks . '</button></form>';
-}
-
 function isianKuliah(array $k): void
 {
     foreach (KOLOM_KULIAH as $kolom => $label) {
@@ -197,13 +175,7 @@ function isianButir(string $tabel, array $baris): void
     foreach (DAFTAR[$tabel]['kolom'] as $kolom => [$label, $jenis]) {
         $nilai = (string) ($baris[$kolom] ?? '');
         if ($jenis === 'tautan') {
-            $berkas = str_starts_with($nilai, 'berkas:') ? (string) kueri('SELECT nama_asli FROM berkas WHERE id = ?', [(int) substr($nilai, 7)])->fetchColumn() : '';
-            echo '<fieldset><legend>' . $label . '</legend>';
-            if ($berkas !== '') {
-                echo '<p>' . tautan($nilai, $berkas) . '</p><label class="centang"><input type="checkbox" name="' . $kolom . '_hapus" value="1"> Hapus berkas ini</label>';
-            }
-            echo '<label>Unggah berkas<input type="file" name="' . $kolom . '_berkas" accept=".' . implode(',.', EKSTENSI) . '"></label>'
-                . '<label>atau tautan<input type="url" name="' . $kolom . '" value="' . ($berkas === '' ? e($nilai) : '') . '" placeholder="https://"></label></fieldset>';
+            echo isianTautan($kolom, $label, $nilai);
             continue;
         }
         $atribut = match ($jenis) {
@@ -227,7 +199,7 @@ if (($_GET['bagian'] ?? '') !== 'kuliah') {
 <h2><?= count($mahasiswa) ?> terdaftar</h2>
 <div class="gulir"><table><thead><tr><th>NIM</th><th>Nama</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>
 <?php foreach ($mahasiswa as $m): ?><tr><td><?= e($m['username']) ?></td><td><?= e($m['nama']) ?></td><td><?= !$m['aktif'] ? 'Nonaktif' : ($m['sandi'] === null ? 'Belum ganti password' : 'Aktif') ?></td>
-<td class="aksi"><?= tombol('reset', 'Reset password', (int) $m['id'], 'Kembalikan password ' . $m['username'] . ' ke NIM?') . tombol('aktif', $m['aktif'] ? 'Nonaktifkan' : 'Aktifkan', (int) $m['id']) . tombol('hapus-mahasiswa', 'Hapus', (int) $m['id'], 'Hapus ' . $m['username'] . '?') ?></td></tr>
+<td class="aksi"><?= tombol('reset', 'Reset password', (int) $m['id'], 'Kembalikan password ' . $m['username'] . ' ke NIM?') . tombol('aktif', $m['aktif'] ? 'Nonaktifkan' : 'Aktifkan', (int) $m['id']) . tombol('hapus-mahasiswa', 'Hapus', (int) $m['id'], 'Hapus ' . $m['username'] . ' beserta semua tugas dan nilainya? Jika hanya ingin menutup aksesnya, pakai Nonaktifkan.') ?></td></tr>
 <?php endforeach ?></tbody></table></div></section>
 <?php
     kaki();
@@ -250,7 +222,7 @@ if (!$mk) {
 $k = kueri('SELECT * FROM mata_kuliah WHERE id = ?', [$mk])->fetch() ?: alihkan('dosen.php?bagian=kuliah');
 kepala('Kelola ' . $k['nama'], $p);
 ?>
-<section class="wadah kelola"><h1><?= e($k['nama']) ?></h1><p><a href="kuliah.php?mk=<?= e(rawurlencode($k['kode'])) ?>">Lihat halaman mahasiswa</a></p>
+<section class="wadah kelola"><h1><?= e($k['nama']) ?></h1><p><a href="kuliah.php?mk=<?= e(rawurlencode($k['kode'])) ?>">Lihat halaman mahasiswa</a> &nbsp; <a href="lms.php?mk=<?= $mk ?>">Kegiatan dan nilai</a></p>
 <details><summary>Keterangan mata kuliah</summary><form method="post" class="isian"><?= csrf() ?><input type="hidden" name="aksi" value="simpan-kuliah"><?php isianKuliah($k) ?><button class="tombol">Simpan</button></form></details>
 <?php foreach (DAFTAR as $tabel => $d):
     $baris = kueri("SELECT * FROM $tabel WHERE mata_kuliah_id = ? ORDER BY {$d['urut']}", [$mk])->fetchAll();
@@ -258,10 +230,16 @@ kepala('Kelola ' . $k['nama'], $p);
     $tersembunyi = '<input type="hidden" name="tabel" value="' . $tabel . '">';
     ?>
 <h2 id="<?= $tabel ?>"><?= $d['judul'] ?></h2>
+<?php if ($tabel === 'materi'): ?>
+<details><summary>Tempel RPS dari Excel atau Word</summary><form method="post" class="isian"><?= csrf() ?><input type="hidden" name="aksi" value="tempel-rps">
+<label>Baris RPS<textarea name="rps" rows="6" required aria-describedby="cara-rps"></textarea></label>
+<p id="cara-rps" class="redup">Satu pekan per baris, dengan kolom berurutan: pekan, topik, kemampuan akhir, CPMK, pokok bahasan, metode. Pekan yang sudah ada diperbarui, termasuk kolom yang dikosongkan. Slide, tanggal, dan kegiatannya tetap.</p>
+<button class="tombol">Masukkan</button></form></details>
+<?php endif ?>
 <?php foreach ([...$baris, ['id' => 0, 'urutan' => count($baris) + 1]] as $b): ?>
-<details<?= $b['id'] ? '' : ' class="baru"' ?>><summary><?= $b['id'] ? e($b[$kunci]) : 'Tambah' ?></summary>
+<details<?= $b['id'] ? '' : ' class="baru"' ?>><summary><?= $b['id'] ? ($tabel === 'materi' ? 'Pekan ' . (int) $b['urutan'] . ': ' : '') . e($b[$kunci]) : 'Tambah' ?></summary>
 <form method="post" enctype="multipart/form-data" class="isian"><?= csrf() . $tersembunyi ?><input type="hidden" name="aksi" value="simpan-butir"><input type="hidden" name="id" value="<?= (int) $b['id'] ?>"><?php isianButir($tabel, $b) ?><button class="tombol">Simpan</button></form>
 <?= $b['id'] ? tombol('hapus-butir', 'Hapus', (int) $b['id'], 'Hapus "' . $b[$kunci] . '"?', $tersembunyi) : '' ?></details>
 <?php endforeach; endforeach ?>
-<div class="bahaya"><?= tombol('hapus-kuliah', 'Hapus mata kuliah ini', 0, 'Hapus ' . $k['nama'] . ' beserta semua materi dan berkasnya?') ?></div></section>
+<div class="bahaya"><?= tombol('hapus-kuliah', 'Hapus mata kuliah ini', 0, 'Hapus ' . $k['nama'] . ' beserta semua materi, tugas mahasiswa, dan nilainya? Ini tidak bisa dibatalkan.') ?></div></section>
 <?php kaki();

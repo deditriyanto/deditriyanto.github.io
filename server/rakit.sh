@@ -20,7 +20,7 @@ const fs=require("fs");let s=fs.readFileSync("isi.js","utf8");
 const a=s.indexOf("  kuliah: ["),b=s.indexOf("  // jenis: \"jurnal\"");
 if(a<0||b<a)throw Error("bagian kuliah tidak ditemukan di isi.js");
 fs.writeFileSync("isi.js",s.slice(0,a)+s.slice(b));'
-sed -i 's/kuliah\.html/kuliah.php/g' index.html publikasi.html
+sed -i 's/kuliah\.html/kuliah.php/g; s/obe\.html/obe.php/g' index.html publikasi.html
 # Tautan lama kuliah.html#big-data tetap berfungsi.
 cat > kuliah.html <<'H'
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Mata kuliah</title>

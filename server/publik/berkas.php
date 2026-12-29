@@ -1,7 +1,14 @@
 <?php
 require __DIR__ . '/muat.php';
-wajibMasuk();
+$p = wajibMasuk();
 $b = kueri('SELECT * FROM berkas WHERE id = ?', [(int) ($_GET['id'] ?? 0)])->fetch();
+if ($b && $p['peran'] !== 'dosen') {
+    // Berkas tugas hanya untuk pengirimnya; berkas materi hanya untuk peserta mata kuliahnya.
+    $boleh = $b['kiriman_id']
+        ? kueri('SELECT 1 FROM kiriman_anggota WHERE kiriman_id = ? AND pengguna_id = ?', [$b['kiriman_id'], $p['id']])->fetchColumn()
+        : kueri('SELECT 1 FROM peserta WHERE mata_kuliah_id = ? AND pengguna_id = ?', [$b['mata_kuliah_id'], $p['id']])->fetchColumn();
+    $b = $boleh ? $b : null;
+}
 $jalur = $b ? APLIKASI . '/berkas/' . $b['nama_simpan'] : '';
 if (!$b || !is_file($jalur)) {
     http_response_code(404);
