@@ -1,0 +1,26 @@
+.kabar{background:var(--muda);padding:14px 18px;border-radius:6px;margin-top:8px}
+.kepala form{display:contents}
+.masuk #syarat{margin:-12px 0 20px;font-size:16px}
+.kelola{padding-block:56px 88px}
+.kelola h1{font-size:clamp(34px,4.6vw,48px);line-height:1.1;margin-bottom:24px}
+.kelola h2{font-size:26px;margin:48px 0 16px}
+.isian{display:grid;gap:18px;max-width:640px;padding-block:8px 16px}
+.isian label{display:block;font-weight:600}
+.isian input:not([type=checkbox]),.isian textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #6f8596;border-radius:6px}
+.isian .centang{font-weight:400}
+.isian input:focus-visible,.isian textarea:focus-visible,summary:focus-visible{outline:3px solid var(--oranye2);outline-offset:2px}
+.isian button{justify-self:start}
+fieldset{display:grid;gap:12px;margin:0;padding:14px 16px;border:1px solid var(--garis);border-radius:6px;min-width:0}
+legend{font-weight:600;padding:0 6px}
+details{border-bottom:1px solid var(--garis)}
+summary{padding:13px 0;cursor:pointer;font-size:18px}
+details.baru summary{color:var(--tautan);font-weight:600}
+details>form:not(.isian){padding-bottom:16px}
+button.teks{border:0;background:none;padding:8px 0;font:inherit;color:var(--tautan);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+button.teks:hover{color:var(--oranye2)}
+.gulir{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 20px 10px 0;border-bottom:1px solid var(--garis);vertical-align:top;white-space:nowrap}
+td:nth-child(2){white-space:normal;min-width:160px}
+.aksi{display:flex;gap:18px}.aksi button{padding:0}
+.bahaya{margin-top:56px}
